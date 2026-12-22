@@ -12,8 +12,7 @@ routes "/api/links" use MetricsTracker, RequireAccount {
         let req = request.body() as LinkCreate;
         let code = LinkService.create(@req, context.account);
 
-        let base = env("PUBLIC_BASE_URL") ?? "https://1kb.uz";
-        let full = @base + "/" + @code;
+        let full = LinkService.address(@code);
         let short = string.strip_prefix(string.strip_prefix(@full, "https://"), "http://");
 
         return created(json({ code: @code, short: @short, qr_svg: Qr.img_tag(@full) }));
@@ -24,7 +23,19 @@ routes "/api/links" use MetricsTracker, RequireAccount {
     }
 
     route GET "{code}" {
-        return json(LinkService.detail(@code, context.account));
+        let link = LinkService.detail(@code, context.account);
+        return json({
+            code: @link.code,
+            url: @link.url,
+            hits: @link.hits,
+            created_at: @link.created_at,
+            qr_svg: Qr.img_tag(LinkService.address(@code))
+        });
+    }
+
+    route DELETE "{code}" {
+        LinkService.remove(@code, context.account);
+        return noContent();
     }
 }
 

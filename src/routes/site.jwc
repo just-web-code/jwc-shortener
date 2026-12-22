@@ -28,7 +28,10 @@ import middleware.metrics;
 /// paths are no longer counted by `MetricsTracker`. That is the trade —
 /// crawler traffic drops out of `/ops/stats`, and in exchange the pages
 /// are cached, revalidated and served without touching the database.
-static "/" from "public" cache 3600;
+///
+/// `cache 0`: the page is the client of `/api`, so an hour-old copy of it is
+/// an old client. The ETag makes a revisit a 304.
+static "/" from "public" cache 0;
 
 /// The two URLs the 0.9 service published, kept working.
 ///

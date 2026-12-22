@@ -245,6 +245,90 @@
       }
     },
     "/api/links/{code}": {
+      "delete": {
+        "operationId": "deleteApiLinksCode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "NotFound"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AuthNotConfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "links"
+        ],
+        "x-jwc-middleware": [
+          "MetricsTracker",
+          "RequireAccount"
+        ]
+      },
       "get": {
         "operationId": "getApiLinksCode",
         "parameters": [
@@ -273,6 +357,9 @@
                     "hits": {
                       "type": "integer"
                     },
+                    "qr_svg": {
+                      "type": "string"
+                    },
                     "url": {
                       "type": "string"
                     }
@@ -281,7 +368,8 @@
                     "code",
                     "url",
                     "hits",
-                    "created_at"
+                    "created_at",
+                    "qr_svg"
                   ],
                   "type": "object"
                 }

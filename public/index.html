@@ -32,103 +32,164 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 :root {
-  --background: #fff; --foreground: #09090b; --card: #fff;
+  --background: #fff; --foreground: #09090b; --card: #fff; --popover: #fff; --sidebar: #fafafa;
   --primary: #18181b; --primary-hover: #000; --primary-foreground: #fafafa;
-  --muted: #f4f4f5; --muted-foreground: #71717b; --destructive: #e40014;
-  --border: #e4e4e7; --border-hover: #d4d4d8; --input: #e4e4e7; --ring: #9f9fa9;
-  --brand: #009588;
+  --muted: #f4f4f5; --muted-foreground: #71717b; --accent: #f4f4f5; --destructive: #e40014; --destructive-foreground: #fff;
+  --border: #e4e4e7; --border-hover: #d4d4d8; --input: #e4e4e7; --ring: #9f9fa9; --chart: #009588;
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, .05);
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
-  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, .12);
+  --sans: Inter, system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #09090b; --foreground: #fafafa; --card: #18181b;
+    --background: #09090b; --foreground: #fafafa; --card: #18181b; --popover: #18181b; --sidebar: #18181b;
     --primary: #e4e4e7; --primary-hover: #fff; --primary-foreground: #18181b;
-    --muted: #27272a; --muted-foreground: #9f9fa9; --destructive: #ff6568;
-    --border: #ffffff1a; --border-hover: #ffffff40; --input: #ffffff26; --ring: #71717b;
-    --brand: #00bb7f;
-    --shadow-xs: none; --shadow-sm: none;
+    --muted: #27272a; --muted-foreground: #9f9fa9; --accent: #27272a; --destructive: #ff6568; --destructive-foreground: #18181b;
+    --border: #ffffff1a; --border-hover: #ffffff40; --input: #ffffff26; --ring: #71717b; --chart: #00bb7f;
+    --shadow-xs: none; --shadow-sm: none; --shadow-md: none;
   }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--background); color: var(--foreground); font: 14px/20px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 824px; margin: 0 auto; padding: 0 32px; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 14px/20px var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 3px; }
-h1, h2, p { margin: 0; }
-h2 { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
 svg.i { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--foreground); font: 500 14px/20px Inter, system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; transition: all 150ms; }
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--foreground); font: 500 14px/20px var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; transition: all 150ms; }
 .btn:disabled { cursor: default; opacity: .5; }
 .primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-sm); }
 .primary:hover { background: var(--primary-hover); }
 .outline { background: var(--background); border-color: var(--border); box-shadow: var(--shadow-xs); }
-.outline:hover { background: var(--muted); }
+.outline:hover { background: var(--accent); }
 .ghost { color: var(--muted-foreground); }
-.ghost:hover { background: var(--muted); color: var(--foreground); }
-
-header { border-bottom: 1px solid var(--border); }
-.top { display: flex; align-items: center; gap: 4px; height: 56px; }
-.brand { display: flex; align-items: center; gap: 8px; margin-right: auto; font-size: 16px; font-weight: 600; text-decoration: none; }
-.brand svg { width: 24px; height: 24px; }
-#signin { margin-left: 8px; }
-#account { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 12px; }
-#who { overflow: hidden; max-width: 180px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.avatar { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border-hover); border-radius: 9999px; background: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; }
-
-main.wrap { padding-top: 32px; }
-#landing { padding: 56px 0 32px; }
-h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 600; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
-.lede { max-width: 34em; margin-top: 16px; color: var(--muted-foreground); font-size: 16px; line-height: 24px; }
-.field { display: flex; gap: 8px; }
+.ghost:hover { background: var(--accent); color: var(--foreground); }
+.danger { background: var(--destructive); color: var(--destructive-foreground); }
+.danger:hover { filter: brightness(.92); }
+.reset { color: var(--destructive); }
+.reset:hover { background: var(--accent); }
+.icon { flex: none; width: 28px; height: 28px; padding: 0; }
+.tall { height: 40px; }
 .search { position: relative; flex: 1; min-width: 0; }
-.search svg { position: absolute; top: 12px; left: 12px; color: var(--muted-foreground); pointer-events: none; }
-.search input { width: 100%; height: 40px; padding: 0 12px 0 36px; background: var(--card); border: 1px solid var(--input); border-radius: 8px; box-shadow: var(--shadow-xs); color: var(--foreground); font: 14px/20px Inter, system-ui, sans-serif; transition: border-color 150ms; }
-.search input::placeholder { color: var(--muted-foreground); opacity: 1; }
-.search input:focus { border-color: var(--ring); outline: 2px solid var(--ring); outline-offset: -1px; }
-.field .btn { height: 40px; padding: 0 16px; }
+.search svg { position: absolute; top: 12px; left: 11px; color: var(--muted-foreground); pointer-events: none; }
+.input { width: 100%; height: 40px; padding: 0 12px; background: var(--background); border: 1px solid var(--input); border-radius: 8px; box-shadow: var(--shadow-xs); color: var(--foreground); font: 14px/20px var(--sans); transition: border-color 150ms; }
+.search .input { padding-left: 34px; }
+.input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.input:focus { border-color: var(--ring); outline: 2px solid var(--ring); outline-offset: -1px; }
+.input::-webkit-search-cancel-button { display: none; }
 .note { margin-top: 8px; color: var(--muted-foreground); }
 .note:empty { display: none; }
 .note.error { color: var(--destructive); }
-
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); }
-.result { display: flex; align-items: center; gap: 24px; margin-top: 16px; padding: 16px; }
-.result .text { flex: 1; min-width: 0; }
-.short { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; text-decoration: none; word-break: break-all; }
-.short:hover { text-decoration: underline; }
-.cut { max-width: 360px; margin: 12px 0 16px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
-.cut div { overflow: hidden; height: 6px; margin-bottom: 8px; background: var(--muted); border-radius: 9999px; }
-.cut i { display: block; height: 100%; background: var(--brand); border-radius: 9999px; transition: width .7s cubic-bezier(.2, .8, .2, 1); }
-.qr { flex: none; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
-.qr img, .qr svg { display: block; width: 112px; height: 112px; }
+.avatar { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border-hover); border-radius: 9999px; background: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none; }
+.brand svg { width: 24px; height: 24px; }
 
-.block { padding-top: 40px; }
-.block h2 { margin-bottom: 16px; }
-.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.link { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; transition: all 200ms; }
+/* dashboard */
+#app { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
+#side { position: sticky; inset: 0 auto auto 0; display: flex; flex-direction: column; gap: 4px; width: 216px; height: 100vh; margin: 0; padding: 16px 12px 12px; border: 0; border-right: 1px solid var(--border); background: var(--sidebar); color: var(--foreground); }
+#side .brand { padding: 4px 8px 20px; }
+.nav { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 8px; color: var(--muted-foreground); font-weight: 500; text-decoration: none; transition: all 150ms; }
+.nav:hover { background: var(--accent); color: var(--foreground); }
+.nav[aria-current] { background: var(--accent); color: var(--foreground); }
+.nav .count { margin-left: auto; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.nav .away { width: 12px; height: 12px; margin-left: auto; }
+#side hr { width: 100%; height: 1px; margin: 12px 0; border: 0; background: var(--border); }
+.me { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 12px 0 0 8px; border-top: 1px solid var(--border); }
+#who { flex: 1; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.phone { display: none; }
+.content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 32px 56px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
+.bar h1 { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
+.filters { display: flex; gap: 8px; margin: 20px 0 16px; }
+.filters .outline { padding: 0 16px; }
+.dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--chart); }
+
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.link { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 16px; transition: all 200ms; }
+.link { position: relative; }
 .link:hover { border-color: var(--border-hover); }
 .link .text { flex: 1; min-width: 0; }
 .link .line { display: flex; align-items: center; gap: 4px; }
-.link a { overflow: hidden; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
-.link a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
-.link a:focus-visible { outline: none; }
-.link a:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 2px; }
-.link small { display: block; overflow: hidden; color: var(--muted-foreground); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.copy { position: relative; z-index: 1; width: 28px; height: 28px; padding: 0; }
-.copy svg { width: 14px; height: 14px; }
-.badge { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 2px 8px; background: var(--muted); border-radius: 6px; font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.badge svg { width: 12px; height: 12px; }
-.empty { padding: 40px 16px; border: 1px dashed var(--border-hover); border-radius: 14px; color: var(--muted-foreground); text-align: center; }
+.link .line a { overflow: hidden; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.link .line a::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+.link .line a:focus-visible { outline: none; }
+.link .line a:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 2px; }
+.link .icon { position: relative; z-index: 1; }
+.link .line .icon svg { width: 14px; height: 14px; }
+.meta { display: flex; gap: 6px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.meta span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.badge { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; background: var(--muted); border-radius: 6px; font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge svg { width: 12px; height: 12px; margin-right: 2px; }
+.skeleton { min-height: 78px; background: var(--muted); border-color: transparent; box-shadow: none; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.empty { display: grid; justify-items: center; gap: 4px; margin-top: 20px; padding: 72px 16px; text-align: center; }
+.empty h2 { font-size: 16px; font-weight: 500; line-height: 24px; }
+.empty p { margin-bottom: 16px; color: var(--muted-foreground); }
 
-.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 12px; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 20px; }
 .numbers div { padding: 16px; }
 .numbers dt { color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
-.numbers dd { margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 28px; font-variant-numeric: tabular-nums; }
+.numbers dd { margin-top: 4px; font-size: 20px; font-weight: 600; line-height: 28px; }
+.panel { margin-top: 12px; padding: 16px; }
+.panel h2, .under { font-size: 16px; font-weight: 500; line-height: 24px; }
+.panel h2 { margin-bottom: 8px; }
+.under { margin-top: 32px; }
+.under + .numbers { margin-top: 12px; }
+.rank { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; margin: 0 -8px; padding: 8px; border-radius: 8px; transition: background 150ms; }
+.rank:hover { background: var(--accent); }
+.rank .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .name span { color: var(--muted-foreground); font-size: 12px; }
+.rank b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.rank i { grid-column: 1 / -1; height: 8px; min-width: 4px; background: var(--chart); border-radius: 0 4px 4px 0; }
 
+/* what opens over the page */
+.menu { position: fixed; inset: auto; min-width: 176px; margin: 0; padding: 4px; background: var(--popover); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-md); color: var(--foreground); }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; background: none; border: 0; border-radius: 6px; color: inherit; font: 14px/20px var(--sans); text-align: left; cursor: pointer; }
+.menu button:hover, .menu button:focus-visible { background: var(--accent); outline: none; }
+.menu button svg { color: var(--muted-foreground); }
+.menu .delete, .menu .delete svg { color: var(--destructive); }
+.menu hr { height: 1px; margin: 4px -4px; border: 0; background: var(--border); }
+.menu p { padding: 6px 8px 4px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+.menu [aria-checked] svg { margin-left: auto; color: inherit; visibility: hidden; }
+.menu [aria-checked='true'] svg { visibility: visible; }
+dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; background: var(--popover); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-md); color: var(--foreground); }
+dialog::backdrop { background: rgba(0, 0, 0, .5); }
+dialog[open] { animation: rise 150ms ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+dialog .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+dialog h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
+dialog p { color: var(--muted-foreground); overflow-wrap: anywhere; }
+dialog p.error { color: var(--destructive); }
+dialog label { display: block; margin-bottom: 8px; font-weight: 500; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+.result { display: flex; align-items: center; gap: 16px; }
+.result .text { flex: 1; min-width: 0; }
+.short { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; text-decoration: none; overflow-wrap: anywhere; }
+.short:hover { text-decoration: underline; }
+.cut { margin-top: 12px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+.cut div { overflow: hidden; height: 6px; margin-bottom: 8px; background: var(--muted); border-radius: 9999px; }
+.cut i { display: block; height: 100%; background: var(--chart); border-radius: 9999px; transition: width .7s cubic-bezier(.2, .8, .2, 1); }
+.qr { flex: none; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+.qr img { display: block; width: 112px; height: 112px; }
+#toast { position: fixed; inset: auto auto 24px 50%; margin: 0; padding: 8px 16px; transform: translateX(-50%); background: var(--primary); border: 0; border-radius: 8px; box-shadow: var(--shadow-md); color: var(--primary-foreground); font-weight: 500; }
+#toast.error { background: var(--destructive); color: var(--destructive-foreground); }
+
+/* the page for visitors */
+.wrap { max-width: 824px; margin: 0 auto; padding: 0 32px; }
+#site header { border-bottom: 1px solid var(--border); }
+.top { display: flex; align-items: center; gap: 4px; height: 56px; }
+.top .brand { margin-right: auto; }
+.hero { padding: 88px 0 56px; }
+.hero h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 600; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
+.lede { max-width: 34em; margin: 16px 0 32px; color: var(--muted-foreground); font-size: 16px; line-height: 24px; }
+.field { display: flex; gap: 8px; }
+.built h2 { grid-column: 1 / -1; margin-bottom: -8px; font-size: 20px; font-weight: 600; line-height: 28px; }
 .built { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 24px 32px; }
 .built p { color: var(--muted-foreground); }
 .built p a { color: var(--foreground); }
@@ -137,24 +198,36 @@ table { width: 100%; border-collapse: collapse; }
 td { padding: 10px 16px; }
 tr + tr td { border-top: 1px solid var(--border); }
 td:last-child { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-code { font: 13px var(--mono); }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 56px; padding: 24px 0 40px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
 footer a { text-decoration: none; }
 footer a:hover { color: var(--foreground); }
 
-@media (max-width: 640px) {
-  .wrap { padding: 0 16px; }
-  main.wrap { padding-top: 24px; }
-  #landing { padding: 32px 0 24px; }
-  .top .docs, #account .avatar { display: none; }
-  .search input { font-size: 16px; }
-  .result { flex-direction: column; align-items: stretch; }
-  .qr { align-self: flex-start; }
+@media (max-width: 767px) {
+  #app { display: block; }
+  #side { position: fixed; height: 100dvh; max-height: none; }
+  #side:not(:popover-open) { display: none; }
+  #side::backdrop { background: rgba(0, 0, 0, .5); }
+  .phone { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px; background: var(--background); border-bottom: 1px solid var(--border); }
+  .content { padding: 20px 16px 40px; }
+  .filters .outline { padding: 0 12px; }
+  .input { font-size: 16px; }
+  .link { gap: 10px; padding: 16px 12px; }
+  .word { display: none; }
   .numbers { grid-template-columns: 1fr 1fr; }
-  .built { grid-template-columns: 1fr; }
+  .numbers div:nth-child(3):last-child { grid-column: 1 / -1; }
+  .wrap { padding: 0 16px; }
+  .hero { padding: 56px 0 40px; }
+  .top .docs { display: none; }
+  .built { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 440px) { #landing ~ .field { flex-direction: column; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 440px) {
+  .link .avatar { display: none; }
+  .field { flex-direction: column; }
+  .result { flex-direction: column; align-items: stretch; }
+  .qr { align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <script type='application/ld+json'>{"@context":"https://schema.org","@type":"WebSite","name":"1kb.uz","alternateName":"1kb URL Shortener","url":"https://1kb.uz/","description":"Fast, free URL shortener with instant QR codes, built in the JWC programming language.","inLanguage":"en"}</script>
 </head>
@@ -163,77 +236,59 @@ footer a:hover { color: var(--foreground); }
   <symbol id='i-link' viewBox='0 0 24 24'><path d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/><path d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/></symbol>
   <symbol id='i-copy' viewBox='0 0 24 24'><rect x='8' y='8' width='14' height='14' rx='2'/><path d='M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'/></symbol>
   <symbol id='i-check' viewBox='0 0 24 24'><path d='M20 6 9 17l-5-5'/></symbol>
-  <symbol id='i-clicks' viewBox='0 0 24 24'><path d='M5 21v-6M12 21V3M19 21V9'/></symbol>
+  <symbol id='i-chart' viewBox='0 0 24 24'><path d='M5 21v-6M12 21V3M19 21V9'/></symbol>
+  <symbol id='i-more' viewBox='0 0 24 24'><path d='M12 5h.01M12 12h.01M12 19h.01' stroke-width='3'/></symbol>
+  <symbol id='i-open' viewBox='0 0 24 24'><path d='M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></symbol>
+  <symbol id='i-qr' viewBox='0 0 24 24'><rect x='3' y='3' width='6' height='6' rx='1'/><rect x='15' y='3' width='6' height='6' rx='1'/><rect x='3' y='15' width='6' height='6' rx='1'/><path d='M15 15h2v2M21 15v.01M15 21v.01M19 19h2v2M12 3v6h-2M3 12h6M12 13v8M15 12h6'/></symbol>
+  <symbol id='i-trash' viewBox='0 0 24 24'><path d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6'/></symbol>
+  <symbol id='i-plus' viewBox='0 0 24 24'><path d='M5 12h14M12 5v14'/></symbol>
+  <symbol id='i-search' viewBox='0 0 24 24'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/></symbol>
+  <symbol id='i-filter' viewBox='0 0 24 24'><path d='M3 6h18M7 12h10M10 18h4'/></symbol>
+  <symbol id='i-docs' viewBox='0 0 24 24'><path d='m16 18 6-6-6-6M8 6l-6 6 6 6'/></symbol>
+  <symbol id='i-out' viewBox='0 0 24 24'><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/></symbol>
+  <symbol id='i-menu' viewBox='0 0 24 24'><path d='M4 6h16M4 12h16M4 18h16'/></symbol>
+  <symbol id='i-close' viewBox='0 0 24 24'><path d='M18 6 6 18M6 6l12 12'/></symbol>
+  <symbol id='logo' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='var(--primary)'/><circle cx='16' cy='16' r='6' fill='var(--chart)'/></symbol>
 </svg>
+
+<div id='site'>
 <header>
   <div class='wrap top'>
-    <a class='brand' href='/'><svg viewBox='0 0 32 32' aria-hidden='true'><rect width='32' height='32' rx='7' fill='var(--primary)'/><circle cx='16' cy='16' r='6' fill='var(--brand)'/></svg>1kb.uz</a>
+    <a class='brand' href='/'><svg aria-hidden='true'><use href='#logo'/></svg>1kb.uz</a>
     <a class='btn ghost docs' href='/docs'>API</a>
     <a class='btn ghost docs' href='https://github.com/just-web-code/jwc-shortener'>Source</a>
     <button id='signin' class='btn outline' type='button'>Sign in</button>
-    <div id='account' hidden><span id='face' class='avatar' aria-hidden='true'></span><span id='who'></span><button id='signout' class='btn ghost' type='button'>Sign out</button></div>
   </div>
 </header>
-
 <main class='wrap'>
-<section aria-label='Shorten a URL'>
-  <div id='landing'>
-    <h1>Any link, in 14 characters.</h1>
-    <p class='lede'>Paste a URL and get a short one with a QR code. It stays in your account, with a count of everyone who followed it.</p>
-  </div>
-  <form id='form' class='field' novalidate>
+<section class='hero'>
+  <h1>Any link, in 14 characters.</h1>
+  <p class='lede'>Paste a URL and get a short one with a QR code. It stays in your account, with a count of everyone who followed it.</p>
+  <form id='start' class='field' novalidate>
     <div class='search'>
       <svg class='i' aria-hidden='true'><use href='#i-link'/></svg>
-      <input id='url' type='url' inputmode='url' autocomplete='off' spellcheck='false' aria-label='URL to shorten' placeholder='https://example.com/a/very/long/path'>
+      <input id='start-url' class='input' type='url' inputmode='url' autocomplete='off' spellcheck='false' aria-label='URL to shorten' placeholder='https://example.com/a/very/long/path'>
     </div>
-    <button id='go' class='btn primary'>Shorten</button>
+    <button class='btn primary tall'>Sign in to shorten</button>
   </form>
   <p id='out' class='note' role='status'></p>
-  <div id='result' class='card result' hidden>
-    <div class='text'>
-      <a id='short' class='short' target='_blank' rel='noopener'></a>
-      <div id='cut' class='cut'><div><i id='bar'></i></div><span id='cut-text'></span></div>
-      <button id='copy' class='btn outline' type='button'><svg class='i' aria-hidden='true'><use href='#i-copy'/></svg><span>Copy link</span></button>
-    </div>
-    <div id='qr' class='qr'></div>
-  </div>
 </section>
-
-<section id='mine-section' class='block' aria-labelledby='mine-title' hidden>
-  <h2 id='mine-title'>Links</h2>
-  <ul id='mine' class='list'></ul>
-</section>
-
-<section id='stats-section' class='block' aria-labelledby='stats-title' hidden>
-  <h2 id='stats-title'>All of 1kb.uz</h2>
-  <dl class='numbers'>
-    <div class='card'><dt>Links</dt><dd id='m-links'>-</dd></div>
-    <div class='card'><dt>Clicks</dt><dd id='m-clicks'>-</dd></div>
-    <div class='card'><dt>Requests, last 24 h</dt><dd id='m-24h'>-</dd></div>
-    <div class='card'><dt>Requests in total</dt><dd id='m-total'>-</dd></div>
-  </dl>
-  <ul id='top' class='list'></ul>
-</section>
-
-<section id='built' class='block' aria-labelledby='built-title'>
+<section class='built' aria-labelledby='built-title'>
   <h2 id='built-title'>Written in JWC</h2>
-  <div class='built'>
-    <div>
-      <p>The redirect, the API and this page are one program in <a href='https://jwc.1kb.uz'>JWC</a>, a backend language with routes, tables and queries built in.</p>
-      <p>Measured locally, not on the deployment: a native build (jwc 0.9.4) under bombardier at 50 connections against PostgreSQL 17, two 30-second runs, 6.2M requests with none failed. Creating and following links is limited to 60 requests a minute per address, so those two are latency at 1 request a second.</p>
-    </div>
-    <div class='card'>
-      <table>
-        <tr><td><code>GET /</code></td><td>102,551 req/s</td></tr>
-        <tr><td><code>GET /healthz</code></td><td>0.4 ms</td></tr>
-        <tr><td>Create a link</td><td>3.8 ms</td></tr>
-        <tr><td>Follow a link</td><td>5.3 ms</td></tr>
-      </table>
-    </div>
+  <div>
+    <p>The redirect, the API and this page are one program in <a href='https://jwc.1kb.uz'>JWC</a>, a backend language with routes, tables and queries built in.</p>
+    <p>Measured locally, not on the deployment: a native build (jwc 0.9.4) under bombardier at 50 connections against PostgreSQL 17, two 30-second runs, 6.2M requests with none failed. Creating and following links is limited to 60 requests a minute per address, so those two are latency at 1 request a second.</p>
+  </div>
+  <div class='card'>
+    <table>
+      <tr><td><code>GET /</code></td><td>102,551 req/s</td></tr>
+      <tr><td><code>GET /healthz</code></td><td>0.4 ms</td></tr>
+      <tr><td>Create a link</td><td>3.8 ms</td></tr>
+      <tr><td>Follow a link</td><td>5.3 ms</td></tr>
+    </table>
   </div>
 </section>
 </main>
-
 <footer class='wrap'>
   <nav aria-label='More'>
     <a href='/docs'>API reference</a>
@@ -242,6 +297,127 @@ footer a:hover { color: var(--foreground); }
     <a href='https://github.com/just-web-code/jwc-lang'>JWC on GitHub</a>
   </nav>
 </footer>
+</div>
+
+<div id='app' hidden>
+<div class='phone'>
+  <button class='btn ghost icon' type='button' popovertarget='side' aria-label='Menu'><svg class='i' aria-hidden='true'><use href='#i-menu'/></svg></button>
+  <a class='brand' href='#links'><svg aria-hidden='true'><use href='#logo'/></svg>1kb.uz</a>
+</div>
+<aside id='side' popover aria-label='Navigation'>
+  <a class='brand' href='#links'><svg aria-hidden='true'><use href='#logo'/></svg>1kb.uz</a>
+  <a class='nav' href='#links'><svg class='i' aria-hidden='true'><use href='#i-link'/></svg>Links<span id='nav-count' class='count'></span></a>
+  <a class='nav' href='#analytics'><svg class='i' aria-hidden='true'><use href='#i-chart'/></svg>Analytics</a>
+  <hr>
+  <a class='nav' href='/docs' target='_blank' rel='noopener'><svg class='i' aria-hidden='true'><use href='#i-docs'/></svg>API reference<svg class='i away' aria-hidden='true'><use href='#i-open'/></svg></a>
+  <div class='me'>
+    <span id='face' class='avatar' aria-hidden='true'></span><span id='who'></span>
+    <button id='signout' class='btn ghost icon' type='button' aria-label='Sign out' title='Sign out'><svg class='i' aria-hidden='true'><use href='#i-out'/></svg></button>
+  </div>
+</aside>
+<main class='content'>
+  <section id='view-links'>
+    <div class='bar'>
+      <h1>Links</h1>
+      <button id='new' class='btn primary' type='button'><svg class='i' aria-hidden='true'><use href='#i-plus'/></svg>Create link</button>
+    </div>
+    <div id='filters' class='filters'>
+      <button id='filter' class='btn outline tall' type='button' popovertarget='filter-menu' aria-label='Filter'><svg class='i' aria-hidden='true'><use href='#i-filter'/></svg><span class='word'>Filter</span><span id='filter-dot' class='dot' hidden></span></button>
+      <div class='search'>
+        <svg class='i' aria-hidden='true'><use href='#i-search'/></svg>
+        <input id='q' class='input' type='search' autocomplete='off' spellcheck='false' aria-label='Search links' placeholder='Search by short link or URL'>
+      </div>
+      <button id='reset' class='btn reset tall' type='button' hidden>Reset</button>
+    </div>
+    <ul id='list' class='list'></ul>
+    <div id='none' class='card empty' hidden>
+      <h2>No links yet</h2>
+      <p>Links you shorten show up here, with their clicks.</p>
+      <button id='first' class='btn primary' type='button'>Create your first link</button>
+    </div>
+    <div id='no-match' class='card empty' hidden>
+      <h2>No links match</h2>
+      <p>Try another search or clear the filter.</p>
+    </div>
+  </section>
+  <section id='view-analytics' hidden>
+    <div class='bar'><h1>Analytics</h1></div>
+    <dl class='numbers'>
+      <div class='card'><dt>Links</dt><dd id='my-links'>-</dd></div>
+      <div class='card'><dt>Clicks</dt><dd id='my-clicks'>-</dd></div>
+      <div class='card'><dt>Links nobody opened yet</dt><dd id='my-unopened'>-</dd></div>
+    </dl>
+    <div class='card panel'>
+      <h2>Clicks by link</h2>
+      <ul id='ranks'></ul>
+      <p id='no-clicks' class='note' hidden>Nobody has opened your links yet.</p>
+    </div>
+    <h2 class='under'>Everyone on 1kb.uz</h2>
+    <dl class='numbers'>
+      <div class='card'><dt>Links</dt><dd id='m-links'>-</dd></div>
+      <div class='card'><dt>Clicks</dt><dd id='m-clicks'>-</dd></div>
+      <div class='card'><dt>Requests, last 24 h</dt><dd id='m-24h'>-</dd></div>
+      <div class='card'><dt>Requests in total</dt><dd id='m-total'>-</dd></div>
+    </dl>
+  </section>
+</main>
+</div>
+
+<div id='filter-menu' class='menu' popover role='menu'>
+  <p>Show</p>
+  <button type='button' role='menuitemradio' data-set='show' data-to='all'>All links<svg class='i' aria-hidden='true'><use href='#i-check'/></svg></button>
+  <button type='button' role='menuitemradio' data-set='show' data-to='clicked'>With clicks<svg class='i' aria-hidden='true'><use href='#i-check'/></svg></button>
+  <button type='button' role='menuitemradio' data-set='show' data-to='unopened'>Without clicks<svg class='i' aria-hidden='true'><use href='#i-check'/></svg></button>
+  <hr>
+  <p>Sort by</p>
+  <button type='button' role='menuitemradio' data-set='sort' data-to='newest'>Newest<svg class='i' aria-hidden='true'><use href='#i-check'/></svg></button>
+  <button type='button' role='menuitemradio' data-set='sort' data-to='clicks'>Most clicks<svg class='i' aria-hidden='true'><use href='#i-check'/></svg></button>
+</div>
+<div id='row-menu' class='menu' popover role='menu'>
+  <button id='do-open' type='button' role='menuitem'><svg class='i' aria-hidden='true'><use href='#i-open'/></svg>Open</button>
+  <button id='do-copy' type='button' role='menuitem'><svg class='i' aria-hidden='true'><use href='#i-copy'/></svg>Copy link</button>
+  <button id='do-qr' type='button' role='menuitem'><svg class='i' aria-hidden='true'><use href='#i-qr'/></svg>QR code</button>
+  <hr>
+  <button id='do-delete' class='delete' type='button' role='menuitem'><svg class='i' aria-hidden='true'><use href='#i-trash'/></svg>Delete</button>
+</div>
+
+<dialog id='create' aria-labelledby='create-title'>
+  <div class='head'>
+    <h2 id='create-title'>Create link</h2>
+    <button class='btn ghost icon' type='button' data-close aria-label='Close'><svg class='i' aria-hidden='true'><use href='#i-close'/></svg></button>
+  </div>
+  <form id='form' novalidate>
+    <label for='url'>Destination URL</label>
+    <input id='url' class='input' type='url' inputmode='url' autocomplete='off' spellcheck='false' placeholder='https://example.com/a/very/long/path'>
+    <p id='form-note' class='note error' role='status'></p>
+    <div class='actions'>
+      <button class='btn outline' type='button' data-close>Cancel</button>
+      <button id='go' class='btn primary'>Create link</button>
+    </div>
+  </form>
+  <div id='result' hidden>
+    <div class='result'>
+      <div class='text'>
+        <a id='short' class='short' target='_blank' rel='noopener'></a>
+        <div id='cut' class='cut'><div><i id='shrink'></i></div><span id='cut-text'></span></div>
+      </div>
+      <div id='qr' class='qr'></div>
+    </div>
+    <div class='actions'>
+      <button class='btn outline' type='button' data-close>Done</button>
+      <button id='copy' class='btn primary' type='button'><svg class='i' aria-hidden='true'><use href='#i-copy'/></svg>Copy link</button>
+    </div>
+  </div>
+</dialog>
+<dialog id='sure' aria-labelledby='sure-title'>
+  <div class='head'><h2 id='sure-title'>Delete this link?</h2></div>
+  <p><span id='sure-short'></span> stops working for everyone who has it. This cannot be undone.</p>
+  <div class='actions'>
+    <button class='btn outline' type='button' data-close>Cancel</button>
+    <button id='yes' class='btn danger' type='button'>Delete</button>
+  </div>
+</dialog>
+<div id='toast' popover='manual' role='status'></div>
 
 <script>
 (function () {
@@ -327,6 +503,8 @@ footer a:hover { color: var(--foreground); }
     }).then(function (r) {
       if (r.status === 401 && !retried) return api(path, options, true);
       if (r.status === 401) { localStorage.removeItem('session'); throw new Error('signed out'); }
+      if (r.status === 204) return null;
+      if (r.status === 404) throw new Error('This link no longer exists.');
       return r.json().then(function (body) {
         if (r.status === 429) throw new Error('Too many links at once, wait a minute.');
         if (r.status === 400) throw new Error('That address cannot be shortened.');
@@ -351,129 +529,278 @@ footer a:hover { color: var(--foreground); }
   }
 
   // --- page ----------------------------------------------------------
-  var input = byId('url'), out = byId('out'), go = byId('go');
+  // Two pages in one: `site` for visitors, `app` (the dashboard) for an
+  // account. Inside the dashboard the hash picks the view.
+  var links = null;                                  // the account's own, newest first
+  var ALL = { q: '', show: 'all', sort: 'newest' };
+  var view = Object.assign({}, ALL);
+  var chosen = null;                                 // the link whose menu was opened
 
-  function say(text, isError) { out.className = isError ? 'note error' : 'note'; out.textContent = text; }
-
-  function show() {
-    var s = session();
-    byId('signin').hidden = !!s;
-    ['account', 'mine-section', 'stats-section'].forEach(function (id) { byId(id).hidden = !s; });
-    // Signed in, the page is the person's links; the introduction is for visitors.
-    byId('landing').hidden = byId('built').hidden = !!s;
-    var name = s ? nameOf(s.id) : '';
-    setText('who', name); setText('face', name.charAt(0));
-    go.textContent = s ? 'Shorten' : 'Sign in to shorten';
-    if (!s) byId('result').hidden = true;
+  function el(tag, className, text) {
+    var e = document.createElement(tag);
+    e.className = className;
+    if (text != null) e.textContent = text;
+    return e;
   }
-
-  function failed(e) {
-    show();
-    say(session() ? e.message : 'Your session has ended, sign in again.', true);
-  }
-
   function icon(name) {
     var box = document.createElement('div');
     box.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
     return box.firstChild;
   }
-  function el(tag, className, text) {
-    var e = document.createElement(tag);
-    e.className = className;
-    if (text) e.textContent = text;
-    return e;
+  function shortOf(link) { return location.host + '/' + link.code; }
+  function bare(url) { return url.replace(/^https?:\/\/(www\.)?/, ''); }
+  function clicks(n) { return n === 1 ? ' click' : ' clicks'; }
+  function day(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function ago(iso) {
+    var min = Math.floor((Date.now() - new Date(iso)) / 60000);
+    if (min < 1) return 'just now';
+    if (min < 60) return min + 'm ago';
+    if (min < 1440) return Math.floor(min / 60) + 'h ago';
+    if (min < 10080) return Math.floor(min / 1440) + 'd ago';
+    return day(iso);
   }
-  function copy(button, text) {
-    navigator.clipboard.writeText(text).then(function () {
-      button.querySelector('use').setAttribute('href', '#i-check');
-      setTimeout(function () { button.querySelector('use').setAttribute('href', '#i-copy'); }, 1500);
+
+  var toastTimer;
+  function toast(text, isError) {
+    var t = byId('toast');
+    t.textContent = text; t.className = isError ? 'error' : '';
+    if (t.matches(':popover-open')) t.hidePopover();   // shown again, it is above an open dialog
+    t.showPopover();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidePopover(); }, 2500);
+  }
+  function copy(link) {
+    navigator.clipboard.writeText(location.origin + '/' + link.code)
+      .then(function () { toast('Link copied'); }, function () { toast('The browser did not allow copying.', true); });
+  }
+
+  function say(text, isError) { byId('out').className = isError ? 'note error' : 'note'; setText('out', text); }
+
+  function show() {
+    var s = session(), name = s ? nameOf(s.id) || 'My account' : '';
+    var where = location.hash === '#analytics' ? '#analytics' : '#links';
+    byId('site').hidden = !!s; byId('app').hidden = !s;
+    setText('who', name); setText('face', name.charAt(0));
+    byId('view-links').hidden = where !== '#links';
+    byId('view-analytics').hidden = where !== '#analytics';
+    document.querySelectorAll('.nav').forEach(function (a) {
+      if (a.getAttribute('href') === where) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (!s) {
+      links = null;
+      document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+    } else draw();
+  }
+  function failed(e) {
+    if (session()) { toast(e.message, true); return; }
+    show();
+    say('Your session has ended, sign in again.', true);
+  }
+
+  function matching() {
+    var q = bare(view.q.trim().toLowerCase());
+    var list = links.filter(function (l) {
+      return (!q || (shortOf(l) + ' ' + l.url).toLowerCase().indexOf(q) >= 0)
+        && (view.show === 'all' || (view.show === 'clicked') === (l.hits > 0));
+    });
+    if (view.sort === 'clicks') list.sort(function (a, b) { return b.hits - a.hits; });
+    return list;
+  }
+
+  function card(link) {
+    var li = el('li', 'card link'), text = el('div', 'text'), line = el('div', 'line');
+    var face = el('span', 'avatar', bare(link.url).charAt(0)); face.setAttribute('aria-hidden', 'true');
+    var a = el('a', '', shortOf(link)); a.href = '/' + link.code; a.target = '_blank'; a.rel = 'noopener';
+    var c = el('button', 'btn ghost icon'); c.type = 'button'; c.title = 'Copy';
+    c.setAttribute('aria-label', 'Copy ' + shortOf(link)); c.appendChild(icon('copy'));
+    c.addEventListener('click', function () { copy(link); });
+    line.appendChild(a); line.appendChild(c);
+
+    var meta = el('div', 'meta'), to = el('span', '', bare(link.url)), when = el('span', '', '· ' + ago(link.created_at));
+    to.title = link.url; when.title = day(link.created_at);
+    meta.appendChild(to); meta.appendChild(when);
+    text.appendChild(line); text.appendChild(meta);
+
+    var n = el('span', 'badge', ''); n.appendChild(icon('chart'));
+    n.appendChild(el('span', '', fmtNum(link.hits))); n.appendChild(el('span', 'word', clicks(link.hits).trim()));
+
+    var more = el('button', 'btn ghost icon'); more.type = 'button';
+    more.setAttribute('aria-label', 'Actions for ' + shortOf(link)); more.appendChild(icon('more'));
+    more.popoverTargetElement = byId('row-menu');
+    more.addEventListener('click', function () { chosen = link; });
+
+    [face, text, n, more].forEach(function (part) { li.appendChild(part); });
+    return li;
+  }
+
+  function draw() {
+    var list = byId('list'), found = links ? matching() : [];
+    var changed = view.show !== ALL.show || view.sort !== ALL.sort;
+    list.innerHTML = '';
+    if (!links) for (var i = 0; i < 4; i++) list.appendChild(el('li', 'card skeleton'));
+    found.forEach(function (link) { list.appendChild(card(link)); });
+
+    // An empty account has one thing to do, so it has one button.
+    var empty = !!links && !links.length;
+    byId('none').hidden = !empty;
+    byId('new').hidden = byId('filters').hidden = empty;
+    byId('no-match').hidden = !links || empty || !!found.length;
+    byId('reset').hidden = !changed && !view.q;
+    byId('filter-dot').hidden = !changed;
+    document.querySelectorAll('[data-set]').forEach(function (b) {
+      b.setAttribute('aria-checked', view[b.dataset.set] === b.dataset.to);
+    });
+    if (links) drawAnalytics();
+  }
+
+  function drawAnalytics() {
+    var total = links.reduce(function (sum, l) { return sum + l.hits; }, 0);
+    var opened = links.filter(function (l) { return l.hits > 0; }).sort(function (a, b) { return b.hits - a.hits; });
+    setText('nav-count', fmtNum(links.length));
+    setText('my-links', fmtNum(links.length));
+    setText('my-clicks', fmtNum(total));
+    setText('my-unopened', fmtNum(links.length - opened.length));
+    byId('no-clicks').hidden = !!opened.length;
+    byId('ranks').innerHTML = '';
+    opened.slice(0, 10).forEach(function (l) {
+      var li = el('li', 'rank'), name = el('div', 'name', shortOf(l) + ' '), bar = el('i', '');
+      name.appendChild(el('span', '', bare(l.url)));
+      li.title = l.url + '\n' + l.hits.toLocaleString('en') + clicks(l.hits) + ', ' + Math.round(100 * l.hits / total) + '% of all';
+      bar.style.width = (100 * l.hits / opened[0].hits) + '%';
+      li.appendChild(name); li.appendChild(el('b', '', fmtNum(l.hits))); li.appendChild(bar);
+      byId('ranks').appendChild(li);
     });
   }
 
-  // `list` is the caller's own links (with `url`) or the public top ones
-  // (a code and its clicks).
-  function rows(id, list, empty) {
-    var box = byId(id);
-    box.innerHTML = '';
-    if (!list.length) box.appendChild(el('li', 'empty', empty));
-    list.forEach(function (row) {
-      var li = el('li', 'card link'), text = el('div', 'text'), line = el('div', 'line');
-      var short = location.host + '/' + row.code;
-      var a = el('a', '', short); a.href = '/' + row.code; a.target = '_blank'; a.rel = 'noopener';
-      line.appendChild(a); text.appendChild(line);
-      if (row.url) {
-        var to = row.url.replace(/^https?:\/\/(www\.)?/, '');
-        var face = el('span', 'avatar', to.charAt(0)); face.setAttribute('aria-hidden', 'true');
-        li.appendChild(face);
-        var b = el('button', 'btn ghost copy'); b.type = 'button'; b.title = 'Copy';
-        b.setAttribute('aria-label', 'Copy ' + short);
-        b.appendChild(icon('copy'));
-        b.addEventListener('click', function () { copy(b, location.origin + '/' + row.code); });
-        line.appendChild(b);
-        var day = new Date(row.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        var meta = el('small', '', day + ' · ' + to); meta.title = row.url;
-        text.appendChild(meta);
-      }
-      var n = el('span', 'badge'); n.appendChild(icon('clicks'));
-      n.appendChild(document.createTextNode(fmtNum(row.hits) + (row.hits === 1 ? ' click' : ' clicks')));
-      li.appendChild(text); li.appendChild(n);
-      box.appendChild(li);
-    });
+  function loadLinks() {
+    return api('/api/links').then(function (list) { links = list; draw(); });
   }
-
-  function loadMine() {
-    return api('/api/links').then(function (list) { rows('mine', list, 'Links you shorten show up here, with their clicks.'); });
-  }
-
   function loadStats() {
     return api('/api/v1/stats').then(function (s) {
       setText('m-total', fmtNum(s.total));
       setText('m-24h',   fmtNum(s.last_24h));
       setText('m-links', fmtNum(s.total_links));
       setText('m-clicks', fmtNum(s.total_clicks));
-      rows('top', s.top_endpoints || [], 'Nobody has followed a link yet.');
     });
   }
-
   function load() {
     show();
-    if (session()) Promise.all([loadMine(), loadStats()]).catch(failed);
+    if (!session()) return;
+    loadLinks().catch(failed);
+    if (location.hash === '#analytics') loadStats().catch(failed);
   }
 
+  // --- making a link -------------------------------------------------
+  function address(text) {
+    var url = text.trim();
+    return url && !/^[a-z][a-z0-9+.-]*:/i.test(url) ? 'https://' + url : url;
+  }
+  function openCreate(url) {
+    setText('create-title', 'Create link'); setText('form-note', '');
+    byId('form').hidden = false; byId('result').hidden = true;
+    byId('url').value = url || '';
+    byId('create').showModal();
+    byId('url').focus();
+  }
   // The bar starts as long as the original and shrinks to the short link.
-  function reveal(link, url) {
-    var a = byId('short'), bar = byId('bar');
-    a.href = '/' + link.code; a.textContent = link.short;
+  function reveal(title, link, url) {
+    var a = byId('short'), bar = byId('shrink'), short = shortOf(link);
+    chosen = link;
+    setText('create-title', title);
+    a.href = '/' + link.code; a.textContent = short;
     byId('qr').innerHTML = link.qr_svg || '';
-    byId('cut').hidden = url.length <= link.short.length;
-    setText('cut-text', url.length + ' characters, now ' + link.short.length);
+    byId('cut').hidden = url.length <= short.length;
+    setText('cut-text', url.length + ' characters, now ' + short.length);
     bar.style.width = '100%';
-    byId('result').hidden = false;
+    byId('form').hidden = true; byId('result').hidden = false;
+    if (!byId('create').open) byId('create').showModal();
     bar.getBoundingClientRect();
-    bar.style.width = (100 * link.short.length / url.length) + '%';
+    bar.style.width = (100 * short.length / url.length) + '%';
+    byId('copy').focus();
   }
-
   function shorten() {
-    var url = input.value.trim();
-    if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
-    if (!session()) { signIn(url); return; }
-    if (!/^https?:\/\/[^\/]+/.test(url)) { say('Paste a web address that starts with http:// or https://', true); input.focus(); return; }
-    say('');
-    go.disabled = true;
+    var url = address(byId('url').value);
+    if (!/^https?:\/\/[^\/]+/.test(url)) {
+      setText('form-note', 'Paste a web address that starts with http:// or https://');
+      byId('url').focus();
+      return;
+    }
+    setText('form-note', '');
+    byId('go').disabled = true;
     api('/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: url }) })
       .then(function (link) {
-        reveal(link, url);
-        input.value = '';
-        return loadMine();
-      })
-      .catch(failed)
-      .finally(function () { go.disabled = false; });
+        reveal('Your link is ready', link, url);
+        loadLinks().catch(failed);
+      }, function (e) { if (session()) setText('form-note', e.message); else failed(e); })
+      .finally(function () { byId('go').disabled = false; });
   }
 
-  byId('signin').addEventListener('click', function () { signIn(input.value.trim()); });
+  // --- wiring --------------------------------------------------------
+  byId('signin').addEventListener('click', function () { signIn(address(byId('start-url').value)); });
+  byId('start').addEventListener('submit', function (e) { e.preventDefault(); signIn(address(byId('start-url').value)); });
   byId('signout').addEventListener('click', signOut);
+  byId('new').addEventListener('click', function () { openCreate(); });
+  byId('first').addEventListener('click', function () { openCreate(); });
   byId('form').addEventListener('submit', function (e) { e.preventDefault(); shorten(); });
-  byId('copy').addEventListener('click', function () { copy(this, byId('short').href); });
+  byId('copy').addEventListener('click', function () { copy(chosen); });
+  document.querySelectorAll('dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) d.close(); });
+    d.addEventListener('mousedown', function (e) {
+      var r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+    });
+  });
+
+  byId('q').addEventListener('input', function () { view.q = this.value; draw(); });
+  byId('reset').addEventListener('click', function () {
+    view = Object.assign({}, ALL); byId('q').value = ''; draw(); byId('q').focus();
+  });
+  byId('filter-menu').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-set]');
+    if (b) { view[b.dataset.set] = b.dataset.to; draw(); }
+  });
+
+  // A menu opens under the button that opened it, or above it near the
+  // bottom of the window.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    var menu = b && b.popoverTargetElement;
+    if (!menu || !menu.classList.contains('menu')) return;
+    var at = b.getBoundingClientRect(), down = at.bottom + 260 < innerHeight;
+    menu.style.top = down ? at.bottom + 4 + 'px' : 'auto';
+    menu.style.bottom = down ? 'auto' : innerHeight - at.top + 4 + 'px';
+    menu.style.left = menu.id === 'row-menu' ? 'auto' : at.left + 'px';
+    menu.style.right = menu.id === 'row-menu' ? document.documentElement.clientWidth - at.right + 'px' : 'auto';
+  }, true);
+  addEventListener('scroll', function () {
+    document.querySelectorAll('.menu:popover-open').forEach(function (m) { m.hidePopover(); });
+  }, { passive: true });
+  byId('row-menu').addEventListener('click', function (e) { if (e.target.closest('button')) this.hidePopover(); });
+  byId('do-open').addEventListener('click', function () { window.open('/' + chosen.code, '_blank', 'noopener'); });
+  byId('do-copy').addEventListener('click', function () { copy(chosen); });
+  byId('do-qr').addEventListener('click', function () {
+    api('/api/links/' + chosen.code).then(function (link) { reveal('QR code', link, link.url); }).catch(failed);
+  });
+  byId('do-delete').addEventListener('click', function () {
+    setText('sure-short', shortOf(chosen));
+    byId('sure').showModal();
+  });
+  byId('yes').addEventListener('click', function () {
+    var button = this, link = chosen;
+    button.disabled = true;
+    api('/api/links/' + link.code, { method: 'DELETE' })
+      .then(function () {
+        links = links.filter(function (l) { return l.code !== link.code; });
+        draw();
+        toast('Link deleted');
+      })
+      .catch(failed)
+      .finally(function () { button.disabled = false; byId('sure').close(); });
+  });
+  addEventListener('hashchange', function () {
+    if (byId('side').matches(':popover-open')) byId('side').hidePopover();
+    load();
+  });
 
   // Back from the platform: `/?code=…&state=…`. The address is cleaned
   // first, so a reload cannot spend the same code twice.
@@ -485,10 +812,12 @@ footer a:hover { color: var(--foreground); }
   }
   if (back.has('code') && started && back.get('state') === started.state) {
     say('Signing in…');
-    // What was typed before signing in is still what the person came for.
-    input.value = started.url || '';
     requestToken({ grant_type: 'authorization_code', code: back.get('code'), redirect_uri: HOME, code_verifier: started.verifier })
-      .then(function () { say(''); load(); if (input.value) shorten(); })
+      .then(function () {
+        say(''); load();
+        // What was typed before signing in is still what the person came for.
+        if (started.url) { openCreate(started.url); shorten(); }
+      })
       .catch(function () { show(); say('Could not sign in, try again.', true); });
   } else {
     load();

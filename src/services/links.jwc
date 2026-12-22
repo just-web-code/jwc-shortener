@@ -45,13 +45,19 @@ service LinkService {
         return @hit.url;
     }
 
-    /// The newest 100 links of one account.
+    /// The short link as people share it.
+    function address(code: text): text {
+        return (env("PUBLIC_BASE_URL") ?? "https://1kb.uz") + "/" + @code;
+    }
+
+    /// One account's links, newest first. The page searches and filters what
+    /// it has loaded, so the limit is a ceiling, not a page size.
     function mine(owner: text) {
         return select L from App.public.Links
             where L.owner == @owner
             as { L.code, L.url, L.hits, L.created_at }
             orderby L.created_at desc
-            limit 100;
+            limit 1000;
     }
 
     /// Somebody else's link answers like a missing one: a 403 would confirm
@@ -60,6 +66,14 @@ service LinkService {
         return select L from App.public.Links
             where L.code == @code and L.owner == @owner
             as { L.code, L.url, L.hits, L.created_at }
+            first or throw NotFound("bunday havola yo'q");
+    }
+
+    /// The short link stops working at once: the redirect reads this table.
+    function remove(code: text, owner: text) {
+        let gone = delete Links from App.public.Links
+            where Links.code == @code and Links.owner == @owner
+            as { Links.code }
             first or throw NotFound("bunday havola yo'q");
     }
 }

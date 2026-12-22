@@ -73,8 +73,9 @@ to drift.
 | `GET`  | `/assets/og.svg` | the social card (`/og.svg` 301s here) |
 | `GET`  | `/healthz`, `/readyz`, `/metrics` | operational, served by the runtime |
 | `POST` | `/api/links` | **account** · `{"url":"..."}` → `{code, short, qr_svg}` |
-| `GET`  | `/api/links` | **account** · the caller's newest 100 links |
-| `GET`  | `/api/links/{code}` | **account** · `{code, url, hits, created_at}` of the caller's own link |
+| `GET`  | `/api/links` | **account** · the caller's links, newest first, at most 1000 |
+| `GET`  | `/api/links/{code}` | **account** · `{code, url, hits, created_at, qr_svg}` of the caller's own link |
+| `DELETE` | `/api/links/{code}` | **account** · deletes the caller's own link, 204 |
 | `GET`  | `/{code}` | 302 to the original URL, counting the click |
 | `GET`  | `/api/v1/stats` | **account** · aggregate traffic, for the landing counters |
 
