@@ -14,6 +14,13 @@
         ],
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -23,6 +30,93 @@
   "openapi": "3.1.0",
   "paths": {
     "/api/links": {
+      "get": {
+        "operationId": "getApiLinks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "created_at": {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      "hits": {
+                        "type": "integer"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "url",
+                      "hits",
+                      "created_at"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AuthNotConfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "links"
+        ],
+        "x-jwc-middleware": [
+          "MetricsTracker",
+          "RequireAccount"
+        ]
+      },
       "post": {
         "operationId": "postApiLinks",
         "requestBody": {
@@ -62,6 +156,24 @@
             },
             "description": "Created"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -97,10 +209,37 @@
               }
             },
             "description": "CodeExhausted"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AuthNotConfigured"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "links"
+        ],
         "x-jwc-middleware": [
           "MetricsTracker",
+          "RequireAccount",
           "RateLimit"
         ]
       }
@@ -150,6 +289,24 @@
             },
             "description": "OK"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -167,10 +324,37 @@
               }
             },
             "description": "NotFound"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AuthNotConfigured"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "links"
+        ],
         "x-jwc-middleware": [
-          "MetricsTracker"
+          "MetricsTracker",
+          "RequireAccount"
         ]
       }
     },
@@ -188,6 +372,24 @@
                     },
                     "source": {
                       "type": "string"
+                    },
+                    "top_endpoints": {
+                      "items": {
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "hits": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "hits"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
                     },
                     "top_link_hits": {
                       "type": "integer"
@@ -210,6 +412,7 @@
                     "last_24h",
                     "total_links",
                     "total_clicks",
+                    "top_endpoints",
                     "written_in",
                     "source"
                   ],
@@ -218,30 +421,55 @@
               }
             },
             "description": "OK"
-          }
-        },
-        "x-jwc-middleware": [
-          "MetricsTracker"
-        ]
-      }
-    },
-    "/docs": {
-      "get": {
-        "operationId": "getDocs",
-        "responses": {
-          "200": {
+          },
+          "401": {
             "content": {
-              "text/html; charset=utf-8": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "Unauthorized"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "AuthNotConfigured"
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "stats"
+        ],
         "x-jwc-middleware": [
-          "MetricsTracker"
+          "MetricsTracker",
+          "RequireAccount"
         ]
       }
     },
@@ -253,6 +481,9 @@
             "description": "Response"
           }
         },
+        "tags": [
+          "og.svg"
+        ],
         "x-jwc-middleware": [
           "MetricsTracker"
         ]
@@ -266,46 +497,9 @@
             "description": "Response"
           }
         },
-        "x-jwc-middleware": [
-          "MetricsTracker"
-        ]
-      }
-    },
-    "/robots.txt": {
-      "get": {
-        "operationId": "getRobots.txt",
-        "responses": {
-          "200": {
-            "content": {
-              "text/plain; charset=utf-8": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
-        "x-jwc-middleware": [
-          "MetricsTracker"
-        ]
-      }
-    },
-    "/sitemap.xml": {
-      "get": {
-        "operationId": "getSitemap.xml",
-        "responses": {
-          "200": {
-            "content": {
-              "application/xml; charset=utf-8": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "OK"
-          }
-        },
+        "tags": [
+          "openapi.json"
+        ],
         "x-jwc-middleware": [
           "MetricsTracker"
         ]
@@ -365,11 +559,31 @@
             "description": "TooManyRequests"
           }
         },
+        "tags": [
+          "default"
+        ],
         "x-jwc-middleware": [
           "MetricsTracker",
           "RateLimit"
         ]
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "default"
+    },
+    {
+      "name": "links"
+    },
+    {
+      "name": "og.svg"
+    },
+    {
+      "name": "openapi.json"
+    },
+    {
+      "name": "stats"
+    }
+  ]
 }

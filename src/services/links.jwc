@@ -15,12 +15,13 @@ service LinkService {
     /// Insert under a fresh code, retrying a conflict. Five back-to-back
     /// collisions is not bad luck, it is a broken CSPRNG or an exhausted
     /// space, and it should be loud rather than silent.
-    function create(req: LinkCreate): text {
+    function create(req: LinkCreate, owner: text): text {
         for (let attempt in [1, 2, 3, 4, 5]) {
             let code = fresh_code();
             insert Links into App.public.Links {
-                code = @code,
-                url  = @req.url
+                code  = @code,
+                url   = @req.url,
+                owner = @owner
             } catch Conflict (err) {
                 continue;
             };
@@ -44,9 +45,20 @@ service LinkService {
         return @hit.url;
     }
 
-    function detail(code: text) {
+    /// The newest 100 links of one account.
+    function mine(owner: text) {
         return select L from App.public.Links
-            where L.code == @code
+            where L.owner == @owner
+            as { L.code, L.url, L.hits, L.created_at }
+            orderby L.created_at desc
+            limit 100;
+    }
+
+    /// Somebody else's link answers like a missing one: a 403 would confirm
+    /// that the code exists.
+    function detail(code: text, owner: text) {
+        return select L from App.public.Links
+            where L.code == @code and L.owner == @owner
             as { L.code, L.url, L.hits, L.created_at }
             first or throw NotFound("bunday havola yo'q");
     }

@@ -7,7 +7,13 @@ table Links of App.public as "link" {
     url        varchar(2048);
     hits       int default 0;
     created_at timestamptz default now();
+    /// The musanna account (`sub` of the token) that made the link. Null on
+    /// the links that predate accounts: they keep redirecting, and belong to
+    /// nobody. Text rather than uuid because it is somebody else's id.
+    owner      varchar(64)?;
 
+    /// "My links", newest first.
+    index on (owner, created_at);
     /// `/api/v1/stats` orders by this to find the five most-followed
     /// links. Without the index that is a sort of the whole table on
     /// every call to a public endpoint.

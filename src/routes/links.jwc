@@ -1,15 +1,16 @@
 namespace routes.links;
 
 import dto.links;
+import middleware.account;
 import middleware.metrics;
 import middleware.ratelimit;
 import services.links;
 import services.qr;
 
-routes "/api/links" use MetricsTracker {
+routes "/api/links" use MetricsTracker, RequireAccount {
     route POST "" use RateLimit {
         let req = request.body() as LinkCreate;
-        let code = LinkService.create(@req);
+        let code = LinkService.create(@req, context.account);
 
         let base = env("PUBLIC_BASE_URL") ?? "https://1kb.uz";
         let full = @base + "/" + @code;
@@ -18,8 +19,12 @@ routes "/api/links" use MetricsTracker {
         return created(json({ code: @code, short: @short, qr_svg: Qr.img_tag(@full) }));
     }
 
+    route GET "" {
+        return json(LinkService.mine(context.account));
+    }
+
     route GET "{code}" {
-        return json(LinkService.detail(@code));
+        return json(LinkService.detail(@code, context.account));
     }
 }
 
@@ -27,6 +32,9 @@ routes "/api/links" use MetricsTracker {
 /// segment, so every route above wins on specificity — the 0.9.x version
 /// carried a hand-written list of names to exclude here, and that list was
 /// one deploy away from going stale.
+///
+/// No `RequireAccount` here, on purpose: the visitor following a link is
+/// not the account that made it.
 routes "/{code}" use MetricsTracker, RateLimit {
     route GET "" {
         // `redirectExternal`, not `redirect`: this service exists to send a

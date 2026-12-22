@@ -2,6 +2,7 @@ namespace routes.ops;
 
 import app;
 import db.links;
+import middleware.account;
 import middleware.metrics;
 
 /// `/healthz`, `/readyz` and `/metrics` are served by the runtime at fixed
@@ -14,7 +15,7 @@ import middleware.metrics;
 /// through a path parameter does not win (§4.0.3). Before that rule this
 /// service's catch-all answered the readiness probe with "no such link".
 /// Aggregate traffic, for the counters on the landing page.
-routes "/api/v1/stats" use MetricsTracker {
+routes "/api/v1/stats" use MetricsTracker, RequireAccount {
     route GET "" {
         let calls = select A from App.public.ApiCalls
             as {

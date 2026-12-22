@@ -15,14 +15,15 @@ src/
   db/links.jwc            table Links, table ApiCalls
   dto/links.jwc           class LinkCreate — the POST body
   middleware/
+    account.jwc           RequireAccount — a musanna access token, or 401
     ratelimit.jwc         RateLimit  — redis.rate_limit, 60/60s per client
     metrics.jwc           MetricsTracker — an `after` block, one row per request
   services/
-    links.jwc             create / resolve / detail
+    links.jwc             create / resolve / mine / detail
     qr.jwc                QR markup (was the `qr-lite` package)
   routes/
     site.jwc              the static mount, and two 301s for the 0.9 URLs
-    links.jwc             POST /api/links, GET /api/links/{code}, GET /{code}
+    links.jwc             POST and GET /api/links, GET /api/links/{code}, GET /{code}
     ops.jwc               /api/v1/stats
 public/
   index.html              the landing page
@@ -71,10 +72,33 @@ to drift.
 | `GET`  | `/robots.txt`, `/sitemap.xml` | crawler files |
 | `GET`  | `/assets/og.svg` | the social card (`/og.svg` 301s here) |
 | `GET`  | `/healthz`, `/readyz`, `/metrics` | operational, served by the runtime |
-| `POST` | `/api/links` | `{"url":"..."}` → `{code, short, qr_svg}` |
-| `GET`  | `/api/links/{code}` | `{code, url, hits, created_at}` |
+| `POST` | `/api/links` | **account** · `{"url":"..."}` → `{code, short, qr_svg}` |
+| `GET`  | `/api/links` | **account** · the caller's newest 100 links |
+| `GET`  | `/api/links/{code}` | **account** · `{code, url, hits, created_at}` of the caller's own link |
 | `GET`  | `/{code}` | 302 to the original URL, counting the click |
-| `GET`  | `/api/v1/stats` | aggregate traffic, for the landing counters |
+| `GET`  | `/api/v1/stats` | **account** · aggregate traffic, for the landing counters |
+
+## Accounts
+
+Everything under `/api` needs a [musanna](https://platform.musanna.uz)
+account: `authorization: Bearer <access token>`, else 401. Following a short
+link does not. `link.owner` holds the account (`sub`) that made the link; it is
+null on links older than accounts, which keep redirecting and belong to nobody.
+
+The landing page signs in by itself (authorization code + PKCE, public client
+`shortener`, scope `shortener.api`). The client, the scope and the
+`https://1kb.uz` CORS origin are registered in musanna-platform's
+`appsettings.json`. The service only checks the token:
+
+| Variable | Production |
+|---|---|
+| `JWKS_URL` | `https://platform.musanna.uz/.well-known/jwks` |
+| `JWC_JWT_EXPECTED_ISS` | `https://platform.musanna.uz/` |
+| `JWC_JWT_EXPECTED_AUD` | `musanna.shortener` |
+
+With any of them missing the API answers 503 to everybody: the runtime reads an
+unset issuer or audience as "do not check", which would let in a token minted
+for any other musanna app.
 
 ## Local dev
 
@@ -86,12 +110,18 @@ docker compose up -d
 export DATABASE_URL=postgres://jwc:jwc@localhost:5432/shortener
 export JWC_REDIS_URL=redis://localhost:6379
 export PUBLIC_BASE_URL=http://localhost:8080
+export JWKS_URL=http://localhost:5246/.well-known/jwks      # musanna-platform, dev
+export JWC_JWT_EXPECTED_ISS=http://localhost:5246/
+export JWC_JWT_EXPECTED_AUD=musanna.shortener
 
 # 3. Migrate + run
 jwc migrate up .
 jwc serve .
-# → 9 routes, listening on http://0.0.0.0:8080
+# → 7 routes, listening on http://0.0.0.0:8080
 ```
+
+The page signs in at `ISSUER` in `public/index.html`, which is production; point
+it at the local platform to try sign-in locally.
 
 The port is `server { port = 8080; }` in `src/app.jwc`; `jwc serve --port N`,
 `JWC_PORT` and `PORT` override it in that order (config.md §3.2.2).
@@ -125,6 +155,7 @@ admits every request and nothing in the response says so.
 
 ```bash
 curl -X POST http://localhost:8080/api/links \
+    -H "authorization: Bearer $TOKEN" \
     -H 'content-type: application/json' \
     -d '{"url":"https://example.com/very/long/path?with=many&query=params"}'
 # → {"code":"a3f9c2d","short":"localhost:8080/a3f9c2d","qr_svg":"<img …/>"}

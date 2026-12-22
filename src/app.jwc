@@ -38,6 +38,10 @@ server {
 /// broken CSPRNG or an exhausted slug space, and it should be loud.
 error CodeExhausted(message: text) = 500 : "qisqa kod ajratib bo'lmadi";
 
+/// A deployment without its identity settings. Not a 401: the caller's token
+/// may be perfectly good, and signing in again would not help them.
+error AuthNotConfigured(message: text) = 503 : "kirish sozlanmagan";
+
 function main() {
     serve();
 }

@@ -26,6 +26,7 @@
 <style>
 :root { --bg:#0b0d10; --panel:#14181d; --panel-2:#1b2027; --text:#e6e8eb; --muted:#8a9099; --accent:#6ee7b7; --border:#232830; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
 body { font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; max-width: 920px; margin: 0 auto; padding: 48px 24px 64px; }
 h1 { font-size: 40px; letter-spacing: -0.02em; margin: 0 0 4px; }
@@ -45,6 +46,14 @@ h1 .dot { color: var(--accent); }
 .shortener .result.error { color: #f87171; }
 .shortener .qr-wrap { margin-top: 14px; padding: 10px; border: 1px dashed var(--border); border-radius: 8px; display: inline-block; background: #fff; }
 .shortener .qr-wrap img { display: block; width: 160px; height: 160px; }
+.account { float: right; color: var(--muted); font-size: 14px; padding-top: 14px; }
+.account button { background: none; border: 0; padding: 0; margin-left: 10px; color: var(--accent); font: inherit; cursor: pointer; }
+.account button:hover { text-decoration: underline; }
+.shortener .signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.shortener .signin p { margin: 0; color: var(--muted); }
+.top-row .path small { display: block; color: var(--muted); word-break: break-all; }
+.top-row a { color: var(--text); text-decoration: none; }
+.top-row a:hover { color: var(--accent); }
 .section-title { font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 28px 0 12px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
@@ -178,6 +187,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: 
 </head>
 <body>
 <header>
+<div class='account' id='account' hidden><span id='who'></span><button id='signout' type='button'>Sign out</button></div>
 <h1>1kb<span class='dot'>.uz</span></h1>
 <p class='lede'>A URL shortener served by a JWC program. Same one-file source builds the API and this page.</p>
 </header>
@@ -209,13 +219,24 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: 
 </div>
 
 <section class='shortener' aria-label='Shorten a URL'>
-  <label for='url'>Shorten a URL</label>
-  <div class='row'>
-    <input id='url' type='url' placeholder='https://example.com/very/long/path'>
-    <button id='go'>Shorten</button>
+  <div id='signed-out' class='signin'>
+    <p>Sign in with your Musanna account to shorten URLs and follow their clicks.</p>
+    <button id='signin' type='button'>Sign in</button>
+  </div>
+  <div id='form' hidden>
+    <label for='url'>Shorten a URL</label>
+    <div class='row'>
+      <input id='url' type='url' placeholder='https://example.com/very/long/path'>
+      <button id='go'>Shorten</button>
+    </div>
   </div>
   <div id='out' class='result'></div>
   <div id='qr' class='qr-wrap' style='display:none'></div>
+</section>
+
+<section id='mine-section' aria-labelledby='mine-title' hidden>
+<h2 class='section-title' id='mine-title'>My links</h2>
+<div id='mine' class='top-list' style='margin-bottom:32px'></div>
 </section>
 
 <nav class='links' aria-label='Project links'>
@@ -272,7 +293,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: 
   </div>
 </section>
 
-<section aria-labelledby='live-stats-title'>
+<section id='stats-section' aria-labelledby='live-stats-title' hidden>
 <h2 class='section-title' id='live-stats-title'>Live stats</h2>
 <div id='stats' class='cards'>
   <div class='card'><div class='label'>Total requests</div><div class='value' id='m-total'>-</div></div>
@@ -283,7 +304,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: 
 </div>
 </section>
 
-<section aria-labelledby='top-urls-title'>
+<section id='top-section' aria-labelledby='top-urls-title' hidden>
 <h2 class='section-title' id='top-urls-title'>Top short URLs</h2>
 <div id='top' class='top-list'>
   <div class='top-row'><span class='path'>loading...</span><span class='hits'></span></div>
@@ -301,62 +322,201 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: 
   function fmtNum(n) { if (n == null) return '-'; if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'; if (n >= 1000) return (n / 1000).toFixed(1) + 'k'; return String(n); }
   function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
 
-  var input = document.getElementById('url');
-  var btn   = document.getElementById('go');
-  var out   = document.getElementById('out');
-  var qr    = document.getElementById('qr');
-  function shorten() {
-    var url = input.value.trim();
-    if (!url) { out.className = 'result error'; out.textContent = 'paste a URL first'; return; }
-    out.className = 'result'; out.textContent = 'shortening...';
-    qr.style.display = 'none';
-    qr.innerHTML = '';
-    fetch('/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: url }) })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-      .then(function (res) {
-        if (!res.ok) { out.className = 'result error'; out.textContent = (res.body && res.body.error) || 'failed'; return; }
-        out.className = 'result'; out.textContent = res.body.short;
-        if (res.body.qr_svg) {
-          qr.innerHTML = res.body.qr_svg;
-          qr.style.display = 'inline-block';
-        }
-        input.value = '';
-      })
-      .catch(function () { out.className = 'result error'; out.textContent = 'network error'; });
-  }
-  btn.addEventListener('click', shorten);
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') shorten(); });
+  function byId(id) { return document.getElementById(id); }
 
-  fetch('/api/v1/stats', { headers: { 'accept': 'application/json' } })
-    .then(function (r) { return r.json(); })
-    .then(function (s) {
+  // --- account -------------------------------------------------------
+  // Musanna sign-in: authorization code + PKCE, straight from the page.
+  // The API takes the access token (15 minutes) and the refresh token
+  // renews it. The buttons only hide things; the server does the checking.
+  var ISSUER = 'https://platform.musanna.uz';
+  var CLIENT = 'shortener';
+  var SCOPE  = 'openid profile offline_access shortener.api';
+  var HOME   = location.origin + '/';
+
+  function b64url(bytes) {
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(bytes)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function random() { return b64url(crypto.getRandomValues(new Uint8Array(32))); }
+
+  function session() {
+    try { return JSON.parse(localStorage.getItem('session')); } catch (_) { return null; }
+  }
+  function nameOf(idToken) {
+    try {
+      var raw = atob(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+      var claims = JSON.parse(decodeURIComponent(escape(raw)));
+      return claims.name || '';
+    } catch (_) { return ''; }
+  }
+
+  function signIn() {
+    var state = random(), verifier = random();
+    sessionStorage.setItem('signin', JSON.stringify({ state: state, verifier: verifier }));
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (hash) {
+      location.assign(ISSUER + '/connect/authorize?' + new URLSearchParams({
+        client_id: CLIENT, response_type: 'code', redirect_uri: HOME, scope: SCOPE,
+        state: state, code_challenge: b64url(hash), code_challenge_method: 'S256'
+      }));
+    });
+  }
+
+  function requestToken(params) {
+    params.client_id = CLIENT;
+    return fetch(ISSUER + '/connect/token', { method: 'POST', body: new URLSearchParams(params) })
+      .then(function (r) {
+        // 4xx is the platform's answer: this session is over. Anything
+        // else is an outage, and must not sign anybody out.
+        if (r.status >= 400 && r.status < 500) { localStorage.removeItem('session'); throw new Error('signed out'); }
+        if (!r.ok) throw new Error('sign-in service is not answering, try again');
+        return r.json();
+      })
+      .then(function (t) {
+        var old = session() || {};
+        var s = {
+          access: t.access_token,
+          refresh: t.refresh_token || old.refresh,
+          id: t.id_token || old.id,
+          until: Date.now() + (t.expires_in - 30) * 1000
+        };
+        localStorage.setItem('session', JSON.stringify(s));
+        return s.access;
+      });
+  }
+
+  var renewing = null;
+  function accessToken(force) {
+    var s = session();
+    if (!s) return Promise.reject(new Error('signed out'));
+    if (!force && Date.now() < s.until) return Promise.resolve(s.access);
+    renewing = renewing || requestToken({ grant_type: 'refresh_token', refresh_token: s.refresh })
+      .finally(function () { renewing = null; });
+    return renewing;
+  }
+
+  function api(path, options, retried) {
+    return accessToken(retried).then(function (token) {
+      var o = Object.assign({}, options);
+      o.headers = Object.assign({ authorization: 'Bearer ' + token }, o.headers);
+      return fetch(path, o);
+    }).then(function (r) {
+      if (r.status === 401 && !retried) return api(path, options, true);
+      if (r.status === 401) { localStorage.removeItem('session'); throw new Error('signed out'); }
+      return r.json().then(function (body) {
+        if (!r.ok) throw new Error((body && body.error) || 'failed');
+        return body;
+      });
+    });
+  }
+
+  function signOut() {
+    var s = session();
+    localStorage.removeItem('session');
+    var leave = function () {
+      location.assign(ISSUER + '/connect/logout?' + new URLSearchParams({
+        id_token_hint: s.id, client_id: CLIENT, post_logout_redirect_uri: HOME
+      }));
+    };
+    fetch(ISSUER + '/connect/revocation', {
+      method: 'POST',
+      body: new URLSearchParams({ client_id: CLIENT, token: s.refresh, token_type_hint: 'refresh_token' })
+    }).then(leave, leave);
+  }
+
+  // --- page ----------------------------------------------------------
+  var input = byId('url'), out = byId('out'), qr = byId('qr');
+
+  function say(text, isError) { out.className = isError ? 'result error' : 'result'; out.textContent = text; }
+
+  function show() {
+    var s = session();
+    byId('signed-out').hidden = !!s;
+    ['account', 'form', 'mine-section', 'stats-section', 'top-section'].forEach(function (id) { byId(id).hidden = !s; });
+    byId('who').textContent = s ? nameOf(s.id) : '';
+    if (!s) { qr.style.display = 'none'; }
+  }
+
+  function failed(e) {
+    show();
+    say(session() ? e.message : 'Your session has ended, sign in again.', true);
+  }
+
+  function rows(id, list, empty) {
+    var box = byId(id);
+    box.innerHTML = '';
+    if (!list.length) list = [{ text: empty }];
+    list.forEach(function (row) {
+      var div = document.createElement('div'); div.className = 'top-row';
+      var p = document.createElement('span'); p.className = 'path';
+      if (row.code) {
+        var a = document.createElement('a'); a.href = '/' + row.code; a.textContent = location.host + '/' + row.code;
+        a.target = '_blank'; a.rel = 'noopener';
+        p.appendChild(a);
+      } else { p.textContent = row.text; }
+      if (row.url) { var u = document.createElement('small'); u.textContent = row.url; p.appendChild(u); }
+      var h = document.createElement('span'); h.className = 'hits'; h.textContent = row.code ? fmtNum(row.hits) : '';
+      div.appendChild(p); div.appendChild(h); box.appendChild(div);
+    });
+  }
+
+  function loadMine() {
+    return api('/api/links').then(function (list) { rows('mine', list, '(no links yet)'); });
+  }
+
+  function loadStats() {
+    return api('/api/v1/stats').then(function (s) {
       setText('m-total', fmtNum(s.total));
       setText('m-24h',   fmtNum(s.last_24h));
       setText('m-links', fmtNum(s.total_links));
       setText('m-clicks', fmtNum(s.total_clicks));
       setText('m-top-hits', fmtNum(s.top_link_hits));
-      var top = document.getElementById('top');
-      top.innerHTML = '';
-      var rows = (s.top_endpoints || []);
-      if (typeof rows === 'string') {
-        try { rows = JSON.parse(rows); } catch (_) { rows = []; }
-      }
-      if (rows.length === 0) {
-        var empty = document.createElement('div'); empty.className = 'top-row';
-        var ep = document.createElement('span'); ep.className = 'path'; ep.textContent = '(no traffic yet)';
-        var eh = document.createElement('span'); eh.className = 'hits';
-        empty.appendChild(ep); empty.appendChild(eh); top.appendChild(empty);
-        return;
-      }
-      rows.forEach(function (row) {
-        var div = document.createElement('div'); div.className = 'top-row';
-        var p = document.createElement('span'); p.className = 'path'; p.textContent = window.location.host + '/' + row.code;
-        var h = document.createElement('span'); h.className = 'hits'; h.textContent = fmtNum(row.hits);
-        div.appendChild(p); div.appendChild(h);
-        top.appendChild(div);
-      });
-    })
-    .catch(function () { setText('m-total', '?'); });
+      rows('top', s.top_endpoints || [], '(no traffic yet)');
+    });
+  }
+
+  function load() {
+    show();
+    if (session()) Promise.all([loadMine(), loadStats()]).catch(failed);
+  }
+
+  function shorten() {
+    var url = input.value.trim();
+    if (!url) { say('paste a URL first', true); return; }
+    say('shortening...');
+    qr.style.display = 'none';
+    qr.innerHTML = '';
+    api('/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: url }) })
+      .then(function (link) {
+        say(link.short);
+        if (link.qr_svg) { qr.innerHTML = link.qr_svg; qr.style.display = 'inline-block'; }
+        input.value = '';
+        return loadMine();
+      })
+      .catch(failed);
+  }
+
+  byId('signin').addEventListener('click', signIn);
+  byId('signout').addEventListener('click', signOut);
+  byId('go').addEventListener('click', shorten);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') shorten(); });
+
+  // Back from the platform: `/?code=…&state=…`. The address is cleaned
+  // first, so a reload cannot spend the same code twice.
+  var back = new URLSearchParams(location.search);
+  var started = JSON.parse(sessionStorage.getItem('signin') || 'null');
+  if (back.has('code') || back.has('error')) {
+    history.replaceState(null, '', '/');
+    sessionStorage.removeItem('signin');
+  }
+  if (back.has('code') && started && back.get('state') === started.state) {
+    say('signing in...');
+    requestToken({ grant_type: 'authorization_code', code: back.get('code'), redirect_uri: HOME, code_verifier: started.verifier })
+      .then(function () { say(''); load(); })
+      .catch(function () { show(); say('Could not sign in, try again.', true); });
+  } else {
+    load();
+    if (back.has('code') || back.has('error')) say('Could not sign in, try again.', true);
+  }
 })();
 </script>
 </body>

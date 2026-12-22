@@ -1,0 +1,32 @@
+namespace middleware.account;
+
+import app;
+
+/// The caller has to be signed in with a musanna account.
+///
+/// Everything under `/api` sits behind this. What stays open is the
+/// redirect — a short link is only useful if the person it was sent to can
+/// follow it — and the static pages, which hold the sign-in button.
+///
+/// The token is an RS256 access token from musanna-platform, checked
+/// against its published keys. `iss` and `aud` are enforced by the runtime
+/// from `JWC_JWT_EXPECTED_ISS` / `_AUD`, and **an unset variable there means
+/// "not checked"**: a token minted for any other musanna app would pass. So
+/// a deployment that forgot either one refuses everybody instead.
+middleware RequireAccount provides account: text {
+    let header = request.header("Authorization")
+        or throw Unauthorized("avval akkauntga kiring");
+
+    let jwks = env("JWKS_URL") or throw AuthNotConfigured("JWKS_URL berilmagan");
+    let iss = env("JWC_JWT_EXPECTED_ISS") or throw AuthNotConfigured("issuer berilmagan");
+    let aud = env("JWC_JWT_EXPECTED_AUD") or throw AuthNotConfigured("audience berilmagan");
+
+    if (@jwks == "" or @iss == "" or @aud == "") {
+        throw AuthNotConfigured("kirish sozlanmagan");
+    }
+
+    let claims = jwt.verify_jwks(@header, @jwks)
+        or throw Unauthorized("sessiya tugagan, qayta kiring");
+
+    context.account = @claims.sub;
+}
